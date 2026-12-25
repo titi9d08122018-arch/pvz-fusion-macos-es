@@ -7,7 +7,7 @@ set -euo pipefail
 # ==============================================================================
 
 VERSION="0.1.0-alpha"
-APP_NAME="PVZ Fusion 4.2"
+APP_NAME="PVZ Fusion 4.2 Español"
 WINE_URL="https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.23/wine-staging-11.23-macos-x64.tar.xz"
 DXVK_URL="https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/dxvk-macOS-async-v1.10.3-20230507-repack.tar.gz"
 
@@ -139,7 +139,7 @@ cat << PLIST > "$APP_OUT/Contents/Info.plist"
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Plants vs. Zombies Fusion 4.2 — macOS Apple Silicon Wrapper (Alpha 0.1)</string>
+    <string>Plants vs. Zombies Fusion 4.2 Español — macOS Apple Silicon Wrapper (Alpha 0.1)</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <false/>
 </dict>
@@ -159,7 +159,7 @@ echo "==> ¡Listo! App creada en: $APP_OUT ($(du -sh "$APP_OUT" | awk '{print $1
 
 # 7. Optional DMG creation
 if [ "$MAKE_DMG" = "--dmg" ]; then
-  DMG_OUT="$DIST_DIR/PVZ-Fusion-4.2-macOS-AppleSilicon-alpha-0.1.dmg"
+  DMG_OUT="$DIST_DIR/PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.1.dmg"
   STAGE="$BUILD_DIR/dmg_stage"
   rm -rf "$STAGE" "$DMG_OUT"
   mkdir -p "$STAGE"

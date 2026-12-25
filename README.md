@@ -2,10 +2,10 @@
   <img src="assets/icon.png" alt="PVZ Fusion 4.2 macOS" width="128" height="128" />
 </p>
 
-<h1 align="center">PVZ Fusion 4.2 para macOS (Apple Silicon)</h1>
+<h1 align="center">PVZ Fusion 4.2 Español — macOS (Apple Silicon)</h1>
 
 <p align="center">
-  <strong>Alpha 0.1</strong> — Aplicación autónoma de doble clic para jugar <strong>Plants vs. Zombies Fusion 4.2</strong> (con traducción al español + DailyMod) en Mac con chip <strong>Apple Silicon (M1 / M2 / M3 / M4 / M5)</strong> acelerado mediante <strong>DXVK + MoltenVK (Metal)</strong>.
+  <strong>Alpha 0.1</strong> — Aplicación autónoma de doble clic para jugar <strong>Plants vs. Zombies Fusion 4.2 (Versión en Español + DailyMod)</strong> en Mac con chip <strong>Apple Silicon (M1 / M2 / M3 / M4 / M5)</strong> acelerado mediante <strong>DXVK + MoltenVK (Metal)</strong>.
 </p>
 
 <p align="center">
@@ -55,13 +55,13 @@
 
 ## Instalación rápida (`.dmg`)
 
-1. Descarga **`PVZ-Fusion-4.2-macOS-AppleSilicon-alpha-0.1.dmg`** desde la sección [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos/releases/latest).
-2. Abre el `.dmg` y **arrastra `PVZ Fusion 4.2.app` a la carpeta `Applications`**.
+1. Descarga **`PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.1.dmg`** desde la sección [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases).
+2. Abre el `.dmg` y **arrastra `PVZ Fusion 4.2 Español.app` a la carpeta `Applications`**.
 3. Como la app no está notarizada por Apple, ejecuta este comando en **Terminal** una sola vez para quitar la cuarentena de macOS:
    ```bash
-   xattr -cr "/Applications/PVZ Fusion 4.2.app"
+   xattr -cr "/Applications/PVZ Fusion 4.2 Español.app"
    ```
-4. Abre **PVZ Fusion 4.2** desde Aplicaciones.
+4. Abre **PVZ Fusion 4.2 Español** desde Aplicaciones.
    - El **primer inicio** tarda entre **20 y 30 segundos** mientras configura el entorno Wine + DXVK.
    - Los siguientes inicios abren en pocos segundos.
 
@@ -69,7 +69,7 @@
 
 ## Menú de herramientas (`⌥ Option`) y partidas guardadas
 
-Mantén presionada la tecla **`⌥ Option`** mientras abres `PVZ Fusion 4.2.app` para acceder al menú de mantenimiento:
+Mantén presionada la tecla **`⌥ Option`** mientras abres `PVZ Fusion 4.2 Español.app` para acceder al menú de mantenimiento:
 
 - **Abrir Partidas:** Abre directamente `~/Library/Application Support/PVZ Fusion 4.2/Partidas`.
 - **Alternar Modo Retina (`Y`/`N`):** Útil si usas un monitor externo o prefieres otro escalado de pantalla.
@@ -91,7 +91,7 @@ PVZ Fusion 4.2 es un juego compilado con **Unity 2022.3 (IL2CPP x86_64)** junto 
 
 ```mermaid
 flowchart LR
-    A["PVZ Fusion 4.2.app<br/>Swift Launcher (arm64)"] --> B["Wine 11.23 Staging<br/>(Rosetta 2, sin Gecko/Mono)"]
+    A["PVZ Fusion 4.2 Español.app<br/>Swift Launcher (arm64)"] --> B["Wine 11.23 Staging<br/>(Rosetta 2, sin Gecko/Mono)"]
     B --> C["PlantsVsZombiesRH.exe<br/>Unity IL2CPP + GameAssembly.dll"]
     B --> D["version.dll (native,builtin)<br/>Traducción ES + 48 Hooks + DailyMod"]
     C --> E["DXVK-macOS Async<br/>Direct3D 11 → Vulkan"]
@@ -106,13 +106,13 @@ flowchart LR
 Si prefieres construir tu propia app `.app` o `.dmg` a partir de tu archivo de Windows `PC_PVZ-Fusion-4.2.zip` (o una futura versión):
 
 ```bash
-git clone https://github.com/titi9d08122018-arch/pvz-fusion-macos.git
-cd pvz-fusion-macos
+git clone https://github.com/titi9d08122018-arch/pvz-fusion-macos-es.git
+cd pvz-fusion-macos-es
 chmod +x scripts/build-mac-app.sh
 ./scripts/build-mac-app.sh /ruta/a/PC_PVZ-Fusion-4.2.zip --dmg
 ```
 
-El script descarga automáticamente Wine 11.23 Staging (Gcenx) y DXVK-macOS Async, recorta Gecko/Mono (~308 MB), compila el lanzador `arm64` en Swift y genera `dist/PVZ Fusion 4.2.app` y el `.dmg`.
+El script descarga automáticamente Wine 11.23 Staging (Gcenx) y DXVK-macOS Async, recorta Gecko/Mono (~308 MB), compila el lanzador `arm64` en Swift y genera `dist/PVZ Fusion 4.2 Español.app` y el `.dmg`.
 
 ---
 
@@ -123,14 +123,14 @@ El script descarga automáticamente Wine 11.23 Staging (Gcenx) y DXVK-macOS Asyn
 
 Es el comportamiento estándar de macOS Gatekeeper para aplicaciones open-source sin firma de pago de Apple. Asegúrate de haber arrastrado la app a `/Applications` y ejecuta en Terminal:
 ```bash
-xattr -cr "/Applications/PVZ Fusion 4.2.app"
+xattr -cr "/Applications/PVZ Fusion 4.2 Español.app"
 ```
 </details>
 
 <details>
 <summary><strong>La app dice que debe moverse a Aplicaciones (App Translocation)</strong></summary>
 
-macOS ejecuta en modo solo lectura las apps abiertas directamente desde un `.dmg` o desde `Descargas`. Arrastra `PVZ Fusion 4.2.app` a `/Applications` y ábrela desde allí para que la traducción y el progreso diario puedan guardarse sin errores.
+macOS ejecuta en modo solo lectura las apps abiertas directamente desde un `.dmg` o desde `Descargas`. Arrastra `PVZ Fusion 4.2 Español.app` a `/Applications` y ábrela desde allí para que la traducción y el progreso diario puedan guardarse sin errores.
 </details>
 
 <details>
@@ -138,7 +138,7 @@ macOS ejecuta en modo solo lectura las apps abiertas directamente desde un `.dmg
 
 Por defecto el actualizador de Windows (`update.exe`) está pausado (`PVZ_SKIP_UPDATE=1`) para no alterar archivos internos del paquete macOS. Si deseas habilitarlo manualmente una vez:
 ```bash
-PVZ_ALLOW_UPDATE=1 open "/Applications/PVZ Fusion 4.2.app"
+PVZ_ALLOW_UPDATE=1 open "/Applications/PVZ Fusion 4.2 Español.app"
 ```
 </details>
 

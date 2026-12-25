@@ -2,7 +2,7 @@ import Cocoa
 import Foundation
 
 final class SplashWindowController: NSWindowController {
-    private let statusLabel = NSTextField(labelWithString: "Iniciando PVZ Fusion 4.2...")
+    private let statusLabel = NSTextField(labelWithString: "Iniciando PVZ Fusion 4.2 Español...")
     private let subLabel = NSTextField(labelWithString: "Apple Silicon • Alpha 0.1 • Mantén ⌥ al abrir para opciones")
     private let progress = NSProgressIndicator()
 
@@ -36,7 +36,7 @@ final class SplashWindowController: NSWindowController {
         iconView.imageScaling = .scaleProportionallyUpOrDown
         visualEffect.addSubview(iconView)
 
-        let titleLabel = NSTextField(labelWithString: "PVZ Fusion 4.2")
+        let titleLabel = NSTextField(labelWithString: "PVZ Fusion 4.2 Español")
         titleLabel.font = NSFont.systemFont(ofSize: 18, weight: .bold)
         titleLabel.textColor = .labelColor
         titleLabel.frame = NSRect(x: 108, y: 94, width: 282, height: 24)
@@ -115,11 +115,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.informativeText = """
             PVZ Fusion 4.2 se abrió desde una imagen .dmg o una carpeta restringida por macOS (App Translocation).
 
-            1. Arrastra «PVZ Fusion 4.2.app» a tu carpeta Aplicaciones (/Applications).
+            1. Arrastra «PVZ Fusion 4.2 Español.app» a tu carpeta Aplicaciones (/Applications).
             2. Ábrela desde Aplicaciones para que el progreso diario y la traducción funcionen correctamente.
 
             —
-            Please drag "PVZ Fusion 4.2.app" into /Applications and launch it from there.
+            Please drag "PVZ Fusion 4.2 Español.app" into /Applications and launch it from there.
             """
             alert.addButton(withTitle: "Abrir Aplicaciones")
             alert.addButton(withTitle: "Continuar de todas formas")
@@ -171,7 +171,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let retinaState = isRetinaEnabled() ? "Activado (Y)" : "Desactivado (N)"
             let alert = NSAlert()
             alert.alertStyle = .informational
-            alert.messageText = "PVZ Fusion 4.2 — Herramientas / Tools"
+            alert.messageText = "PVZ Fusion 4.2 Español — Herramientas / Tools"
             alert.informativeText = """
             Mantuviste presionada la tecla ⌥ Option al abrir.
             Modo Retina actual: \(retinaState)
@@ -481,7 +481,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Restore persisted daily mission progress if bundle was replaced/updated
         syncDailyProgress(gameDir: gameDir, restore: true)
 
-        splash?.updateStatus("Abriendo Plants vs. Zombies Fusion 4.2...")
+        splash?.updateStatus("Abriendo PVZ Fusion 4.2 Español...")
         logMsg("Launching PlantsVsZombiesRH.exe...")
 
         let proc = Process()
