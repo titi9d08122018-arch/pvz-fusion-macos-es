@@ -1,0 +1,37 @@
+name: Bug Report / Reporte de Error
+description: Reporta un fallo o cierre inesperado / Report a bug or crash
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: chip
+    attributes:
+      label: Chip Apple Silicon
+      options:
+        - M1 / M1 Pro / M1 Max / M1 Ultra
+        - M2 / M2 Pro / M2 Max / M2 Ultra
+        - M3 / M3 Pro / M3 Max
+        - M4 / M4 Pro / M4 Max
+        - M5 / M5 Pro / M5 Max
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Versión de macOS / macOS Version
+      placeholder: "Ej. macOS 15.2 / macOS 27.2"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: ¿Qué ocurrió? / What happened?
+      description: Describe los pasos para reproducir el problema.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (`launch.log` o `Player.log`)
+      description: Mantén ⌥ Option al abrir la app → "Abrir Logs" y pega aquí las últimas líneas.
+      render: shell

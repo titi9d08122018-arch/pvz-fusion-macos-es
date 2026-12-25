@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Build artifacts & game binaries (never commit to Git — distribute via Releases)
+*.app/
+*.dmg
+*.zip
+*.tar.gz
+*.tar.xz
+*.exe
+*.dll
+*.unity3d
+*.resource
+*.dat
+*.log
+build/
+dist/
+PC_PVZ-Fusion-*/
+prefix/
