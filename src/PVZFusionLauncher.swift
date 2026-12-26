@@ -3,7 +3,7 @@ import Foundation
 
 final class SplashWindowController: NSWindowController {
     private let statusLabel = NSTextField(labelWithString: "Iniciando PVZ Fusion 4.2 Español...")
-    private let subLabel = NSTextField(labelWithString: "Apple Silicon • Alpha 0.1 • Mantén ⌥ al abrir para opciones")
+    private let subLabel = NSTextField(labelWithString: "Apple Silicon • Alpha 0.2 • Mantén ⌥ al abrir para opciones")
     private let progress = NSProgressIndicator()
 
     init(icon: NSImage?) {
@@ -353,7 +353,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        logMsg("Starting PVZ Fusion 4.2 macOS Launcher (Alpha 0.1)")
+        logMsg("Starting PVZ Fusion 4.2 macOS Launcher (Alpha 0.2)")
         logMsg("Wine: \(wineBin)")
         logMsg("Prefix: \(prefixURL.path)")
         logMsg("Game: \(gameExe)")
@@ -366,7 +366,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         env["DXVK_ASYNC"] = "1"
         env["DXVK_LOG_LEVEL"] = env["DXVK_LOG_LEVEL"] ?? "warn"
         env["DXVK_LOG_PATH"] = "none"
-        env["DXVK_STATE_CACHE_PATH"] = cacheURL.path
+        env["DXVK_STATE_CACHE_PATH"] = "Z:\(cacheURL.path)"
         env["MVK_CONFIG_LOG_LEVEL"] = "0"
         env["PATH"] = "\(wineRoot.appendingPathComponent("bin").path):/usr/bin:/bin:/usr/sbin:/sbin"
         if env["PVZ_ALLOW_UPDATE"] != "1" {
@@ -481,12 +481,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Restore persisted daily mission progress if bundle was replaced/updated
         syncDailyProgress(gameDir: gameDir, restore: true)
 
+        // Map game directory as Wine DOS drive P: so Windows ANSI APIs (GetModuleFileNameA inside
+        // version.dll) always see pure-ASCII "P:\..." even when the .app or parent folder contains
+        // macOS NFD Unicode characters like "ñ" or accents (e.g. "PVZ Fusion 4.2 Español.app").
+        let dosDevicesDir = prefixURL.appendingPathComponent("dosdevices")
+        try? fm.createDirectory(at: dosDevicesDir, withIntermediateDirectories: true)
+        let pDriveLink = dosDevicesDir.appendingPathComponent("p:")
+        try? fm.removeItem(at: pDriveLink)
+        try? fm.removeItem(at: prefixURL.appendingPathComponent("drive_c/PVZ_Fusion_ES"))
+        let mappedPDrive = (try? fm.createSymbolicLink(at: pDriveLink, withDestinationURL: gameDir)) != nil
+
         splash?.updateStatus("Abriendo PVZ Fusion 4.2 Español...")
-        logMsg("Launching PlantsVsZombiesRH.exe...")
+        logMsg("Launching PlantsVsZombiesRH.exe (P: drive mapped=\(mappedPDrive))...")
 
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: wineBin)
-        proc.arguments = [gameExe]
+        proc.arguments = [mappedPDrive ? "P:\\PlantsVsZombiesRH.exe" : gameExe]
         proc.currentDirectoryURL = gameDir
         proc.environment = env
         if let logHandle = logHandle {

@@ -5,7 +5,7 @@
 <h1 align="center">PVZ Fusion 4.2 Español — macOS (Apple Silicon)</h1>
 
 <p align="center">
-  <strong>Alpha 0.1</strong> — Aplicación autónoma de doble clic para jugar <strong>Plants vs. Zombies Fusion 4.2 (Versión en Español + DailyMod)</strong> en Mac con chip <strong>Apple Silicon (M1 / M2 / M3 / M4 / M5)</strong> acelerado mediante <strong>DXVK + MoltenVK (Metal)</strong>.
+  <strong>Alpha 0.2</strong> — Aplicación autónoma de doble clic para jugar <strong>Plants vs. Zombies Fusion 4.2 (Versión en Español + DailyMod)</strong> en Mac con chip <strong>Apple Silicon (M1 / M2 / M3 / M4 / M5)</strong> acelerado mediante <strong>DXVK + MoltenVK (Metal)</strong>.
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-Alpha%200.1-f59e0b?style=flat-square" alt="Alpha 0.1" />
+  <img src="https://img.shields.io/badge/Version-Alpha%200.2-f59e0b?style=flat-square" alt="Alpha 0.2" />
   <img src="https://img.shields.io/badge/Apple%20Silicon-M1%20%E2%80%93%20M5-000000?style=flat-square&logo=apple" alt="Apple Silicon" />
   <img src="https://img.shields.io/badge/macOS-13.0%2B-007aff?style=flat-square&logo=apple" alt="macOS 13+" />
   <img src="https://img.shields.io/badge/Graphics-DXVK%20%2B%20MoltenVK%20(Metal)-7c3aed?style=flat-square" alt="DXVK + MoltenVK" />
@@ -25,7 +25,7 @@
 ---
 
 > [!WARNING]
-> **Versión Alpha 0.1:** Esta es la primera compilación pública experimental para macOS Apple Silicon. Probada en Apple Silicon (macOS 27.2 / Metal vía MoltenVK 1.4). Si encuentras algún problema, por favor repórtalo en la pestaña **Issues**.
+> **Versión Alpha 0.2:** Incluye correcciones críticas de estabilidad al regresar al menú principal (parche *use-after-free* en `version.dll`) y montaje de unidad ASCII `P:` para cargar el 100% de las 87 texturas, fuentes en español y `Daily.png` sin conflictos con `ñ`/acentos en macOS. Si encuentras algún problema, repórtalo en **Issues**.
 
 ---
 
@@ -55,7 +55,7 @@
 
 ## Instalación rápida (`.dmg`)
 
-1. Descarga **`PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.1.dmg`** desde la sección [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases).
+1. Descarga **`PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.2.dmg`** desde la sección [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases).
 2. Abre el `.dmg` y **arrastra `PVZ Fusion 4.2 Español.app` a la carpeta `Applications`**.
 3. Como la app no está notarizada por Apple, ejecuta este comando en **Terminal** una sola vez para quitar la cuarentena de macOS:
    ```bash

@@ -5,7 +5,7 @@
 <h1 align="center">PVZ Fusion 4.2 (Spanish Edition) — macOS Apple Silicon</h1>
 
 <p align="center">
-  <strong>Alpha 0.1</strong> — Self-contained double-click macOS app to play <strong>Plants vs. Zombies Fusion 4.2 (Spanish Edition / Versión en Español + DailyMod)</strong> on <strong>Apple Silicon Macs (M1 / M2 / M3 / M4 / M5)</strong>, GPU-accelerated via <strong>DXVK + MoltenVK (Apple Metal)</strong>.
+  <strong>Alpha 0.2</strong> — Self-contained double-click macOS app to play <strong>Plants vs. Zombies Fusion 4.2 (Spanish Edition / Versión en Español + DailyMod)</strong> on <strong>Apple Silicon Macs (M1 / M2 / M3 / M4 / M5)</strong>, GPU-accelerated via <strong>DXVK + MoltenVK (Apple Metal)</strong>.
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-Alpha%200.1-f59e0b?style=flat-square" alt="Alpha 0.1" />
+  <img src="https://img.shields.io/badge/Version-Alpha%200.2-f59e0b?style=flat-square" alt="Alpha 0.2" />
   <img src="https://img.shields.io/badge/Apple%20Silicon-M1%20%E2%80%93%20M5-000000?style=flat-square&logo=apple" alt="Apple Silicon" />
   <img src="https://img.shields.io/badge/macOS-13.0%2B-007aff?style=flat-square&logo=apple" alt="macOS 13+" />
   <img src="https://img.shields.io/badge/Graphics-DXVK%20%2B%20MoltenVK%20(Metal)-7c3aed?style=flat-square" alt="DXVK + MoltenVK" />
@@ -25,7 +25,7 @@
 ---
 
 > [!WARNING]
-> **Alpha 0.1 Release:** This is the first experimental public build for macOS Apple Silicon. Tested on Apple Silicon (macOS 27.2 / Metal via MoltenVK 1.4). If you run into any issues, please open a report in the **Issues** tab.
+> **Alpha 0.2 Release:** Fixes a critical use-after-free crash in `version.dll` when returning to the main menu after gameplay, and maps the game directory to Wine drive `P:` so all 87 Spanish textures, `Spanish TMP_FontAsset`, and `Daily.png` load reliably regardless of macOS NFD Unicode characters (`ñ`/accents) in folder paths. Please report any issues in the **Issues** tab.
 
 ---
 
@@ -55,7 +55,7 @@
 
 ## Quick Installation (`.dmg`)
 
-1. Download **`PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.1.dmg`** from [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases).
+1. Download **`PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.2.dmg`** from [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases).
 2. Open the `.dmg` and **drag `PVZ Fusion 4.2 Español.app` into `Applications`**.
 3. Because the app is ad-hoc signed (not Apple-notarized), clear macOS quarantine once in **Terminal**:
    ```bash
