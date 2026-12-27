@@ -2,10 +2,10 @@
   <img src="assets/icon.png" alt="PVZ Fusion 4.2 macOS" width="128" height="128" />
 </p>
 
-<h1 align="center">PVZ Fusion 4.2 Español — macOS (Apple Silicon)</h1>
+<h1 align="center">PVZ Fusion 4.2 (Español + English) — macOS (Apple Silicon)</h1>
 
 <p align="center">
-  <strong>Alpha 0.2</strong> — Aplicación autónoma de doble clic para jugar <strong>Plants vs. Zombies Fusion 4.2 (Versión en Español + DailyMod)</strong> en Mac con chip <strong>Apple Silicon (M1 / M2 / M3 / M4 / M5)</strong> acelerado mediante <strong>DXVK + MoltenVK (Metal)</strong>.
+  <strong>Alpha 0.3</strong> — Aplicación bilingüe autónoma de doble clic para jugar <strong>Plants vs. Zombies Fusion 4.2</strong> en <strong>Español (DailyMod)</strong> o <strong>English (Lite / Enhanced)</strong> en Mac con chip <strong>Apple Silicon (M1 / M2 / M3 / M4 / M5)</strong>, acelerado mediante <strong>DXVK + MoltenVK (Metal)</strong>.
 </p>
 
 <p align="center">
@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-Alpha%200.2-f59e0b?style=flat-square" alt="Alpha 0.2" />
+  <img src="https://img.shields.io/badge/Version-Alpha%200.3-f59e0b?style=flat-square" alt="Alpha 0.3" />
+  <img src="https://img.shields.io/badge/Languages-ES%20%2B%20EN%20(Lite%2FEnhanced)-10b981?style=flat-square" alt="ES + EN" />
   <img src="https://img.shields.io/badge/Apple%20Silicon-M1%20%E2%80%93%20M5-000000?style=flat-square&logo=apple" alt="Apple Silicon" />
   <img src="https://img.shields.io/badge/macOS-13.0%2B-007aff?style=flat-square&logo=apple" alt="macOS 13+" />
   <img src="https://img.shields.io/badge/Graphics-DXVK%20%2B%20MoltenVK%20(Metal)-7c3aed?style=flat-square" alt="DXVK + MoltenVK" />
@@ -24,8 +25,19 @@
 
 ---
 
-> [!WARNING]
-> **Versión Alpha 0.2:** Incluye correcciones críticas de estabilidad al regresar al menú principal (parche *use-after-free* en `version.dll`) y montaje de unidad ASCII `P:` para cargar el 100% de las 87 texturas, fuentes en español y `Daily.png` sin conflictos con `ñ`/acentos en macOS. Si encuentras algún problema, repórtalo en **Issues**.
+> [!NOTE]
+> **Novedad en Alpha 0.3 (Bilingüe ES + EN):** Ahora incluye **selector de idioma al iniciar** para alternar entre **Español (DailyMod)** y **English** ([Tproplay/Pvz-Fusion-Translation-Lite](https://github.com/Tproplay/Pvz-Fusion-Translation-Lite)) **compartiendo exactamente las mismas partidas guardadas**. Disponible en dos ediciones: **ES-EN Lite** y **ES-EN Enhanced**.
+
+---
+
+## Ediciones disponibles (`.dmg`)
+
+| Edición | Qué incluye | Tamaño aprox. |
+|---|---|---|
+| **`ES-EN Lite`** | Español (DailyMod) + **English Lite** (traducción limpia sin cambios de audio/efectos, ideal para una experiencia fiel al original). | ~1.1 GB |
+| **`ES-EN Enhanced`** | Español (DailyMod) + **English Enhanced** (traducción al inglés + 19 pistas de música/audio mejoradas). | ~1.2 GB |
+
+Ambas ediciones deduplican los archivos compartidos de Unity dentro del paquete `.app`, utilizan el mismo perfil de partidas en `~/Library/Application Support/PVZ Fusion 4.2/Partidas` e incluyen el parche de estabilidad para `version.dll` (fix *use-after-free* al volver al menú principal).
 
 ---
 
@@ -33,12 +45,12 @@
 
 | Característica | Detalle |
 |---|---|
+| **Selector de idioma nativo** | Elige **Español (DailyMod)** o **English (Lite / Enhanced)** al abrir la app, con opción para recordar tu idioma o cambiarlo cuando quieras manteniendo **`⌥ Option`**. |
 | **App autónoma (`.dmg`)** | No necesitas instalar CrossOver, Whisky ni Wine por separado. Arrastra a `Aplicaciones` y juega. |
-| **Lanzador nativo en Swift (`arm64`)** | Binario nativo de Apple Silicon con ventana HUD de carga, control de instancias duplicadas y detección de Rosetta 2 / App Translocation. |
+| **Lanzador nativo en Swift (`arm64`)** | Binario nativo de Apple Silicon con ventana HUD de carga, control de instancias duplicadas, deduplicación dinámica en `active_game/` y detección de Rosetta 2 / App Translocation. |
 | **Aceleración Apple Metal** | Traducción **Direct3D 11 → Vulkan (DXVK Async) → MoltenVK → Apple Metal** sin bloqueos por compilación de shaders. |
-| **Traducción al español + DailyMod activos** | Configura automáticamente `WINEDLLOVERRIDES` (`version=n,b`) para cargar `version.dll` (28,931 textos, 87 texturas, fuentes TMP en español y 48 hooks). |
-| **Partidas seguras y persistentes** | Guardadas fuera del `.app` en `~/Library/Application Support/PVZ Fusion 4.2/Partidas` (incluye respaldo automático del progreso diario). |
-| **Menú de herramientas (`⌥ Option`)** | Mantén presionada la tecla `⌥ Option` al abrir la app para abrir Partidas, alternar Modo Retina, limpiar caché DXVK o reiniciar el entorno Wine. |
+| **Español + DailyMod & English limpio** | En Español activa `version=n,b` (28,931 textos, 87 texturas, fuentes TMP y 48 hooks con unidad ASCII `P:`); en English usa `version=b` puro sin hooks externos. |
+| **Partidas compartidas y persistentes** | Guardadas fuera del `.app` en `~/Library/Application Support/PVZ Fusion 4.2/Partidas` (incluye respaldo automático del progreso diario). |
 
 ---
 
@@ -55,13 +67,17 @@
 
 ## Instalación rápida (`.dmg`)
 
-1. Descarga **`PVZ-Fusion-4.2-Espanol-macOS-AppleSilicon-alpha-0.2.dmg`** desde la sección [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases).
-2. Abre el `.dmg` y **arrastra `PVZ Fusion 4.2 Español.app` a la carpeta `Applications`**.
-3. Como la app no está notarizada por Apple, ejecuta este comando en **Terminal** una sola vez para quitar la cuarentena de macOS:
+1. Descarga el instalador que prefieras desde [**Releases**](https://github.com/titi9d08122018-arch/pvz-fusion-macos-es/releases):
+   - **`PVZ-Fusion-4.2-ES-EN-Lite-macOS-AppleSilicon-alpha-0.3.dmg`** (Español + English Lite)
+   - **`PVZ-Fusion-4.2-ES-EN-Enhanced-macOS-AppleSilicon-alpha-0.3.dmg`** (Español + English Enhanced)
+2. Abre el `.dmg` y **arrastra la app (`.app`) a la carpeta `Applications`**.
+3. Como la app no está notarizada por Apple, ejecuta una sola vez en **Terminal** (ajusta el nombre según la edición que elegiste):
    ```bash
-   xattr -cr "/Applications/PVZ Fusion 4.2 Español.app"
+   xattr -cr "/Applications/PVZ Fusion 4.2 (ES-EN Lite).app"
+   # o para Enhanced:
+   xattr -cr "/Applications/PVZ Fusion 4.2 (ES-EN Enhanced).app"
    ```
-4. Abre **PVZ Fusion 4.2 Español** desde Aplicaciones.
+4. Abre la app desde Aplicaciones y elige **Español (DailyMod)** o **English**.
    - El **primer inicio** tarda entre **20 y 30 segundos** mientras configura el entorno Wine + DXVK.
    - Los siguientes inicios abren en pocos segundos.
 
@@ -69,13 +85,17 @@
 
 ## Menú de herramientas (`⌥ Option`) y partidas guardadas
 
-Mantén presionada la tecla **`⌥ Option`** mientras abres `PVZ Fusion 4.2 Español.app` para acceder al menú de mantenimiento:
+Mantén presionada la tecla **`⌥ Option`** mientras abres la app para acceder al menú de mantenimiento:
 
+- **Cambiar idioma / Change Language:** Borra el idioma recordado para volver a mostrar el selector al iniciar.
 - **Abrir Partidas:** Abre directamente `~/Library/Application Support/PVZ Fusion 4.2/Partidas`.
 - **Alternar Modo Retina (`Y`/`N`):** Útil si usas un monitor externo o prefieres otro escalado de pantalla.
 - **Limpiar caché DXVK:** Regenera la caché de shaders en caso de artefactos gráficos.
 - **Reiniciar entorno Wine:** Reconstruye el prefix desde cero **conservando automáticamente tus partidas guardadas**.
 - **Abrir Logs:** Accede a `launch.log` para diagnosticar cualquier problema.
+
+> [!TIP]
+> También puedes forzar el idioma desde Terminal con `PVZ_LANG=es` o `PVZ_LANG=en`.
 
 ### Importar tu partida desde Windows
 Copia tu archivo `playerData.json` desde Windows (`%USERPROFILE%\AppData\LocalLow\LanPiaoPiao\PlantsVsZombiesRH\`) y pégalo dentro de:
@@ -87,13 +107,14 @@ Copia tu archivo `playerData.json` desde Windows (`%USERPROFILE%\AppData\LocalLo
 
 ## Arquitectura técnica
 
-PVZ Fusion 4.2 es un juego compilado con **Unity 2022.3 (IL2CPP x86_64)** junto con un hook nativo de Windows (`version.dll`) que inyecta la traducción y el DailyMod en `GameAssembly.dll`. Esta app encapsula todo el stack de compatibilidad de forma aislada y optimizada:
+PVZ Fusion 4.2 es un juego compilado con **Unity 2022.3 (IL2CPP x86_64)**. Dentro del paquete `.app`, los binarios y recursos idénticos se almacenan una sola vez en `Resources/game_shared/` y los archivos específicos de idioma en `Resources/langs/{es,en}/`. Al iniciar, el lanzador ensambla al instante la vista `active_game/` montada como unidad ASCII `P:`:
 
 ```mermaid
 flowchart LR
-    A["PVZ Fusion 4.2 Español.app<br/>Swift Launcher (arm64)"] --> B["Wine 11.23 Staging<br/>(Rosetta 2, sin Gecko/Mono)"]
+    A["PVZ Fusion 4.2.app<br/>Swift Launcher (arm64)"] --> S["Selector ES / EN<br/>(active_game/ → unidad P:)"]
+    S --> B["Wine 11.23 Staging<br/>(Rosetta 2, sin Gecko/Mono)"]
     B --> C["PlantsVsZombiesRH.exe<br/>Unity IL2CPP + GameAssembly.dll"]
-    B --> D["version.dll (native,builtin)<br/>Traducción ES + 48 Hooks + DailyMod"]
+    B -. "Solo Español (version=n,b)" .-> D["version.dll parcheada<br/>Traducción ES + 48 Hooks + DailyMod"]
     C --> E["DXVK-macOS Async<br/>Direct3D 11 → Vulkan"]
     E --> F["MoltenVK 1.4<br/>Vulkan → Apple Metal"]
     F --> G["GPU Apple Silicon<br/>(M1 / M2 / M3 / M4 / M5)"]
@@ -103,16 +124,21 @@ flowchart LR
 
 ## Compilar desde código fuente
 
-Si prefieres construir tu propia app `.app` o `.dmg` a partir de tu archivo de Windows `PC_PVZ-Fusion-4.2.zip` (o una futura versión):
+Para construir las apps bilingües `.app` y `.dmg` a partir de las carpetas o `.zip` de Windows (Español + English Lite/Enhanced):
 
 ```bash
 git clone https://github.com/titi9d08122018-arch/pvz-fusion-macos-es.git
 cd pvz-fusion-macos-es
 chmod +x scripts/build-mac-app.sh
-./scripts/build-mac-app.sh /ruta/a/PC_PVZ-Fusion-4.2.zip --dmg
+
+# Edición bilingüe Lite (ES + EN Lite)
+./scripts/build-mac-app.sh --es /ruta/a/PC_PVZ-Fusion-4.2 --en /ruta/a/PvZ-Fusion-4.2-English-PC.zip --edition lite --dmg
+
+# Edición bilingüe Enhanced (ES + EN Enhanced)
+./scripts/build-mac-app.sh --es /ruta/a/PC_PVZ-Fusion-4.2 --en /ruta/a/PvZ-Fusion-4.2-English-Enhanced-PC.zip --edition enhanced --dmg
 ```
 
-El script descarga automáticamente Wine 11.23 Staging (Gcenx) y DXVK-macOS Async, recorta Gecko/Mono (~308 MB), compila el lanzador `arm64` en Swift y genera `dist/PVZ Fusion 4.2 Español.app` y el `.dmg`.
+El script descarga automáticamente Wine 11.23 Staging (Gcenx) y DXVK-macOS Async, deduplica los archivos compartidos entre idiomas, aplica `scripts/patch-version-dll.py` al `version.dll` de español, compila el lanzador `arm64` en Swift y empaqueta los `.dmg` en `dist/`.
 
 ---
 
@@ -123,32 +149,32 @@ El script descarga automáticamente Wine 11.23 Staging (Gcenx) y DXVK-macOS Asyn
 
 Es el comportamiento estándar de macOS Gatekeeper para aplicaciones open-source sin firma de pago de Apple. Asegúrate de haber arrastrado la app a `/Applications` y ejecuta en Terminal:
 ```bash
-xattr -cr "/Applications/PVZ Fusion 4.2 Español.app"
+xattr -cr "/Applications/PVZ Fusion 4.2 (ES-EN Lite).app"
+# o:
+xattr -cr "/Applications/PVZ Fusion 4.2 (ES-EN Enhanced).app"
 ```
 </details>
 
 <details>
 <summary><strong>La app dice que debe moverse a Aplicaciones (App Translocation)</strong></summary>
 
-macOS ejecuta en modo solo lectura las apps abiertas directamente desde un `.dmg` o desde `Descargas`. Arrastra `PVZ Fusion 4.2 Español.app` a `/Applications` y ábrela desde allí para que la traducción y el progreso diario puedan guardarse sin errores.
+macOS ejecuta en modo solo lectura las apps abiertas directamente desde un `.dmg` o desde `Descargas`. Arrastra la `.app` a `/Applications` y ábrela desde allí.
 </details>
 
 <details>
-<summary><strong>¿Cómo permito el auto-actualizador de la traducción?</strong></summary>
+<summary><strong>¿Cómo cambio de idioma si marqué "Recordar mi idioma"?</strong></summary>
 
-Por defecto el actualizador de Windows (`update.exe`) está pausado (`PVZ_SKIP_UPDATE=1`) para no alterar archivos internos del paquete macOS. Si deseas habilitarlo manualmente una vez:
-```bash
-PVZ_ALLOW_UPDATE=1 open "/Applications/PVZ Fusion 4.2 Español.app"
-```
+Mantén presionada la tecla **`⌥ Option`** mientras abres la app y haz clic en **`Cambiar idioma / Change Language`**, luego pulsa **`Jugar ahora / Play`**.
 </details>
 
 ---
 
 ## Créditos y Licencias
 
-- **Colaborador Principal (Ingeniería de port macOS, lanzador Swift, empaquetado DXVK/MoltenVK y optimización):** **Antigravity** (Google DeepMind)
+- **Colaborador Principal (Ingeniería de port macOS, lanzador Swift bilingüe, empaquetado DXVK/MoltenVK y optimización):** **Antigravity** (Google DeepMind)
 - **PVZ Fusion (PlantsVsZombiesRH):** **LanPiaoPiao (蓝飘飘fly)**
-- **Traducción al Español & DailyMod (`version.dll`):** Comunidad de traducción de PVZ Fusion
+- **Traducción al Español & DailyMod (`version.dll`):** Comunidad de traducción al español de PVZ Fusion
+- **Traducción al Inglés (Lite & Enhanced):** [Tproplay/Pvz-Fusion-Translation-Lite](https://github.com/Tproplay/Pvz-Fusion-Translation-Lite)
 - **Wine 11.23 macOS Builds:** [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds) (LGPL-2.1+)
 - **DXVK-macOS Async:** [Gcenx/DXVK-macOS](https://github.com/Gcenx/DXVK-macOS) & [doitsujin/dxvk](https://github.com/doitsujin/dxvk) (zlib)
 - **MoltenVK:** [KhronosGroup/MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0)

@@ -2,7 +2,7 @@
 
 The native macOS launcher (`src/PVZFusionLauncher.swift`) and build tooling (`scripts/build-mac-app.sh`) in this repository are licensed under the **MIT License** (see `LICENSE`).
 
-The pre-packaged macOS `.dmg` release bundles open-source compatibility layers and community game files, each governed by its own license:
+The pre-packaged macOS `.dmg` releases bundle open-source compatibility layers and community game files, each governed by its own license:
 
 ---
 
@@ -21,7 +21,8 @@ The pre-packaged macOS `.dmg` release bundles open-source compatibility layers a
 - **License:** Apache License 2.0 (`Apache-2.0`)
 - **Upstream Source:** https://github.com/KhronosGroup/MoltenVK
 
-## 4. Plants vs. Zombies Fusion (PlantsVsZombiesRH) & Spanish Localization
+## 4. Plants vs. Zombies Fusion (PlantsVsZombiesRH) & Community Localizations
 - **PVZ Fusion Fan-Game:** Created by **LanPiaoPiao (蓝飘飘fly)**.
 - **Spanish Translation & DailyMod (`version.dll` + `Translated/`):** Community Spanish translation patch for PVZ Fusion 4.2.
+- **English Translation (Lite & Enhanced Editions):** **Tproplay** & contributors — https://github.com/Tproplay/Pvz-Fusion-Translation-Lite
 - **Original Franchise:** *Plants vs. Zombies* is a trademark and copyright of **Electronic Arts Inc. / PopCap Games**. This project is an unofficial, non-commercial community compatibility wrapper for macOS Apple Silicon and is not affiliated with or endorsed by EA or PopCap.

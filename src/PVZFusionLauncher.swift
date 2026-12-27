@@ -1,14 +1,20 @@
 import Cocoa
 import Foundation
 
+enum GameLanguage: String {
+    case es = "es"
+    case en = "en"
+}
+
 final class SplashWindowController: NSWindowController {
-    private let statusLabel = NSTextField(labelWithString: "Iniciando PVZ Fusion 4.2 Español...")
-    private let subLabel = NSTextField(labelWithString: "Apple Silicon • Alpha 0.2 • Mantén ⌥ al abrir para opciones")
+    private let titleLabel = NSTextField(labelWithString: "PVZ Fusion 4.2")
+    private let statusLabel = NSTextField(labelWithString: "Iniciando PVZ Fusion 4.2...")
+    private let subLabel = NSTextField(labelWithString: "Apple Silicon • Alpha 0.3 • Mantén ⌥ al abrir para opciones")
     private let progress = NSProgressIndicator()
 
-    init(icon: NSImage?) {
+    init(icon: NSImage?, title: String, initialStatus: String, subtitle: String) {
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 410, height: 152),
+            contentRect: NSRect(x: 0, y: 0, width: 430, height: 156),
             styleMask: [.titled, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -31,32 +37,36 @@ final class SplashWindowController: NSWindowController {
         visualEffect.layer?.masksToBounds = true
         panel.contentView = visualEffect
 
-        let iconView = NSImageView(frame: NSRect(x: 24, y: 42, width: 68, height: 68))
+        let iconView = NSImageView(frame: NSRect(x: 24, y: 44, width: 68, height: 68))
         iconView.image = icon
         iconView.imageScaling = .scaleProportionallyUpOrDown
         visualEffect.addSubview(iconView)
 
-        let titleLabel = NSTextField(labelWithString: "PVZ Fusion 4.2 Español")
-        titleLabel.font = NSFont.systemFont(ofSize: 18, weight: .bold)
+        titleLabel.stringValue = title
+        titleLabel.font = NSFont.systemFont(ofSize: 17, weight: .bold)
         titleLabel.textColor = .labelColor
-        titleLabel.frame = NSRect(x: 108, y: 94, width: 282, height: 24)
+        titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.frame = NSRect(x: 108, y: 96, width: 302, height: 24)
         visualEffect.addSubview(titleLabel)
 
+        statusLabel.stringValue = initialStatus
         statusLabel.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         statusLabel.textColor = .secondaryLabelColor
         statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.frame = NSRect(x: 108, y: 70, width: 282, height: 18)
+        statusLabel.frame = NSRect(x: 108, y: 72, width: 302, height: 18)
         visualEffect.addSubview(statusLabel)
 
         progress.style = .bar
         progress.isIndeterminate = true
-        progress.frame = NSRect(x: 108, y: 46, width: 274, height: 12)
+        progress.frame = NSRect(x: 108, y: 48, width: 294, height: 12)
         progress.startAnimation(nil)
         visualEffect.addSubview(progress)
 
+        subLabel.stringValue = subtitle
         subLabel.font = NSFont.systemFont(ofSize: 10, weight: .regular)
         subLabel.textColor = .tertiaryLabelColor
-        subLabel.frame = NSRect(x: 108, y: 20, width: 282, height: 14)
+        subLabel.lineBreakMode = .byTruncatingTail
+        subLabel.frame = NSRect(x: 108, y: 20, width: 302, height: 14)
         visualEffect.addSubview(subLabel)
 
         super.init(window: panel)
@@ -87,7 +97,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cacheURL: URL { appSupportURL.appendingPathComponent("cache") }
     private var logsURL: URL { appSupportURL.appendingPathComponent("logs") }
     private var dailyBackupURL: URL { appSupportURL.appendingPathComponent("daily_progress") }
+    private var activeGameURL: URL { appSupportURL.appendingPathComponent("active_game") }
     private var retinaPrefURL: URL { appSupportURL.appendingPathComponent(".retina_mode") }
+    private var langPrefURL: URL { appSupportURL.appendingPathComponent(".preferred_lang") }
+
+    private var englishEdition: String {
+        (Bundle.main.infoDictionary?["PVZEnglishEdition"] as? String) ?? "Lite"
+    }
+
+    private var appVersionLabel: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.3.0-alpha"
+    }
+
+    private var appBundleFileName: String {
+        Bundle.main.bundleURL.lastPathComponent
+    }
+
+    private func isUnifiedMultiLangBundle(_ resourcesURL: URL) -> Bool {
+        let shared = resourcesURL.appendingPathComponent("game_shared")
+        let langES = resourcesURL.appendingPathComponent("langs/es")
+        let langEN = resourcesURL.appendingPathComponent("langs/en")
+        return fm.fileExists(atPath: shared.path)
+            && fm.fileExists(atPath: langES.path)
+            && fm.fileExists(atPath: langEN.path)
+    }
+
+    private func savedLanguagePreference() -> GameLanguage? {
+        guard let raw = try? String(contentsOf: langPrefURL, encoding: .utf8) else {
+            return nil
+        }
+        return GameLanguage(rawValue: raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+    }
+
+    private func saveLanguagePreference(_ lang: GameLanguage?) {
+        try? fm.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
+        if let lang = lang {
+            try? lang.rawValue.write(to: langPrefURL, atomically: true, encoding: .utf8)
+        } else {
+            try? fm.removeItem(at: langPrefURL)
+        }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Prevent duplicate simultaneous instances
@@ -115,15 +164,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.informativeText = """
             PVZ Fusion 4.2 se abrió desde una imagen .dmg o una carpeta restringida por macOS (App Translocation).
 
-            1. Arrastra «PVZ Fusion 4.2 Español.app» a tu carpeta Aplicaciones (/Applications).
-            2. Ábrela desde Aplicaciones para que el progreso diario y la traducción funcionen correctamente.
+            1. Arrastra «\(appBundleFileName)» a tu carpeta Aplicaciones (/Applications).
+            2. Ábrela desde Aplicaciones para que las partidas y traducciones funcionen correctamente.
 
             —
-            Please drag "PVZ Fusion 4.2 Español.app" into /Applications and launch it from there.
+            Please drag "\(appBundleFileName)" into /Applications and launch it from there.
             """
-            alert.addButton(withTitle: "Abrir Aplicaciones")
-            alert.addButton(withTitle: "Continuar de todas formas")
-            alert.addButton(withTitle: "Cerrar")
+            alert.addButton(withTitle: "Abrir Aplicaciones / Open Applications")
+            alert.addButton(withTitle: "Continuar / Continue anyway")
+            alert.addButton(withTitle: "Cerrar / Quit")
             let resp = alert.runModal()
             if resp == .alertFirstButtonReturn {
                 NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications"))
@@ -135,27 +184,105 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        guard let resourcesURL = Bundle.main.resourceURL else {
+            showFatalError(title: "Error de paquete / Bundle Error", message: "No se encontró el directorio Resources dentro de la aplicación.")
+            return
+        }
+
+        let multiLang = isUnifiedMultiLangBundle(resourcesURL)
+
         // Hold Option (⌥) during launch to open Maintenance / Tools menu
         if NSEvent.modifierFlags.contains(.option) {
-            if !showMaintenanceMenu() {
+            if !showMaintenanceMenu(multiLang: multiLang) {
                 NSApp.terminate(nil)
                 return
             }
         }
 
-        let splashController = SplashWindowController(icon: NSApp.applicationIconImage)
+        // Resolve language (env override -> saved preference -> interactive picker)
+        let selectedLang: GameLanguage
+        if !multiLang {
+            selectedLang = .es
+        } else if let envLang = ProcessInfo.processInfo.environment["PVZ_LANG"]?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                  let parsed = GameLanguage(rawValue: envLang) {
+            selectedLang = parsed
+        } else if let saved = savedLanguagePreference() {
+            selectedLang = saved
+        } else if let picked = promptForLanguage() {
+            selectedLang = picked
+        } else {
+            NSApp.terminate(nil)
+            return
+        }
+
+        let splashTitle: String
+        let initialStatus: String
+        let subtitle: String
+        if selectedLang == .en {
+            splashTitle = "PVZ Fusion 4.2 English (\(englishEdition))"
+            initialStatus = "Starting PVZ Fusion 4.2 English (\(englishEdition))..."
+            subtitle = "Apple Silicon • \(appVersionLabel) • Hold ⌥ at launch for options"
+        } else {
+            splashTitle = "PVZ Fusion 4.2 Español"
+            initialStatus = "Iniciando PVZ Fusion 4.2 Español..."
+            subtitle = "Apple Silicon • \(appVersionLabel) • Mantén ⌥ al abrir para opciones"
+        }
+
+        let splashController = SplashWindowController(
+            icon: NSApp.applicationIconImage,
+            title: splashTitle,
+            initialStatus: initialStatus,
+            subtitle: subtitle
+        )
         self.splash = splashController
         splashController.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
 
         DispatchQueue.global(qos: .userInitiated).async {
-            self.bootAndRun()
+            self.bootAndRun(language: selectedLang, multiLang: multiLang)
         }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         if let proc = gameProcess, proc.isRunning {
             proc.terminate()
+        }
+    }
+
+    private func promptForLanguage() -> GameLanguage? {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.icon = NSApp.applicationIconImage
+        alert.messageText = "Elige el idioma / Choose Language"
+        alert.informativeText = """
+        PVZ Fusion 4.2 — Español + English (\(englishEdition))
+
+        Tus partidas guardadas se comparten automáticamente entre ambos idiomas.
+        Your save files are automatically shared between both languages.
+
+        Mantén ⌥ Option al abrir la app para cambiar de idioma o ver herramientas.
+        Hold ⌥ Option at launch to switch language or open tools anytime.
+        """
+        alert.addButton(withTitle: "Español (DailyMod)")
+        alert.addButton(withTitle: "English (\(englishEdition))")
+        alert.addButton(withTitle: "Salir / Quit")
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "Recordar mi idioma / Remember my choice"
+        alert.suppressionButton?.state = .off
+
+        let response = alert.runModal()
+        let remember = (alert.suppressionButton?.state == .on)
+
+        switch response {
+        case .alertFirstButtonReturn:
+            if remember { saveLanguagePreference(.es) }
+            return .es
+        case .alertSecondButtonReturn:
+            if remember { saveLanguagePreference(.en) }
+            return .en
+        default:
+            return nil
         }
     }
 
@@ -166,52 +293,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return raw.trimmingCharacters(in: .whitespacesAndNewlines) != "N"
     }
 
-    private func showMaintenanceMenu() -> Bool {
+    private func showMaintenanceMenu(multiLang: Bool) -> Bool {
         while true {
-            let retinaState = isRetinaEnabled() ? "Activado (Y)" : "Desactivado (N)"
+            let retinaState = isRetinaEnabled() ? "Activado / On (Y)" : "Desactivado / Off (N)"
+            let langPrefText: String
+            switch savedLanguagePreference() {
+            case .es: langPrefText = "Español (DailyMod)"
+            case .en: langPrefText = "English (\(englishEdition))"
+            case nil: langPrefText = "Preguntar al iniciar / Ask every launch"
+            }
+
             let alert = NSAlert()
             alert.alertStyle = .informational
-            alert.messageText = "PVZ Fusion 4.2 Español — Herramientas / Tools"
-            alert.informativeText = """
+            alert.icon = NSApp.applicationIconImage
+            alert.messageText = "PVZ Fusion 4.2 — Herramientas / Tools"
+            var info = """
             Mantuviste presionada la tecla ⌥ Option al abrir.
-            Modo Retina actual: \(retinaState)
-            Partidas: ~/Library/Application Support/PVZ Fusion 4.2/Partidas
+            Modo Retina / Retina Mode: \(retinaState)
             """
+            if multiLang {
+                info += "\nIdioma guardado / Saved Language: \(langPrefText)"
+            }
+            info += "\nPartidas / Saves: ~/Library/Application Support/PVZ Fusion 4.2/Partidas"
+            alert.informativeText = info
+
             alert.addButton(withTitle: "Jugar ahora / Play")
+            if multiLang {
+                alert.addButton(withTitle: "Cambiar idioma / Change Language")
+            }
             alert.addButton(withTitle: "Abrir Partidas / Open Saves")
-            alert.addButton(withTitle: "Alternar Retina (\(isRetinaEnabled() ? "Desactivar" : "Activar"))")
+            alert.addButton(withTitle: "Alternar Retina (\(isRetinaEnabled() ? "Off" : "On"))")
             alert.addButton(withTitle: "Limpiar caché DXVK / Clear Cache")
-            alert.addButton(withTitle: "Reiniciar entorno Wine (conserva partidas)")
-            alert.addButton(withTitle: "Abrir Logs")
+            alert.addButton(withTitle: "Reiniciar Wine (conserva partidas)")
+            alert.addButton(withTitle: "Abrir Logs / Open Logs")
 
             let response = alert.runModal()
-            switch response {
-            case .alertFirstButtonReturn:
+            let idx = response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+
+            if idx == 0 {
                 return true
-            case .alertSecondButtonReturn:
+            }
+
+            let offset = multiLang ? 1 : 0
+            if multiLang && idx == 1 {
+                // Reset preference so the picker opens immediately on Play, or let user pick right now
+                saveLanguagePreference(nil)
+                continue
+            } else if idx == 1 + offset {
                 let savesLink = appSupportURL.appendingPathComponent("Partidas")
                 let target = fm.fileExists(atPath: savesLink.path) ? savesLink : appSupportURL
                 NSWorkspace.shared.open(target)
                 return false
-            case .alertThirdButtonReturn:
+            } else if idx == 2 + offset {
                 let nextVal = isRetinaEnabled() ? "N" : "Y"
                 try? fm.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
                 try? nextVal.write(to: retinaPrefURL, atomically: true, encoding: .utf8)
                 applyRetinaSettingToExistingPrefix(nextVal)
-            default:
-                let idx = response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
-                if idx == 3 {
-                    try? fm.removeItem(at: cacheURL)
-                    try? fm.createDirectory(at: cacheURL, withIntermediateDirectories: true)
-                } else if idx == 4 {
-                    try? fm.removeItem(at: prefixURL.appendingPathComponent(".pvz_prefix_v3"))
-                    try? fm.removeItem(at: prefixURL.appendingPathComponent(".pvz_prefix_v2"))
-                } else if idx == 5 {
-                    NSWorkspace.shared.open(logsURL)
-                    return false
-                } else {
-                    return false
-                }
+            } else if idx == 3 + offset {
+                try? fm.removeItem(at: cacheURL)
+                try? fm.createDirectory(at: cacheURL, withIntermediateDirectories: true)
+            } else if idx == 4 + offset {
+                try? fm.removeItem(at: prefixURL.appendingPathComponent(".pvz_prefix_v3"))
+                try? fm.removeItem(at: prefixURL.appendingPathComponent(".pvz_prefix_v2"))
+            } else if idx == 5 + offset {
+                NSWorkspace.shared.open(logsURL)
+                return false
+            } else {
+                return false
             }
         }
     }
@@ -238,7 +386,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.alertStyle = .critical
             alert.messageText = title
             alert.informativeText = message
-            alert.addButton(withTitle: "Cerrar")
+            alert.addButton(withTitle: "Cerrar / Quit")
             alert.runModal()
             NSApp.terminate(nil)
         }
@@ -310,9 +458,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func bootAndRun() {
+    // Recursively merge srcDir into dstDir using symlinks for files (real directories for folders)
+    // Copies small launcher-critical entry binaries (PlantsVsZombiesRH.exe, version.dll) as real files
+    // so Wine's GetModuleFileNameA always resolves strictly inside P:\ (active_game/).
+    private func overlayDirectory(from srcDir: URL, into dstDir: URL, copyRealFilenames: Set<String>) throws {
+        try fm.createDirectory(at: dstDir, withIntermediateDirectories: true)
+        let entries = try fm.contentsOfDirectory(at: srcDir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])
+        // Also check dotfiles like .version_info
+        let allNames = try fm.contentsOfDirectory(atPath: srcDir.path)
+        var seen = Set(entries.map { $0.lastPathComponent })
+        var allEntries = entries
+        for name in allNames where !seen.contains(name) && name != ".DS_Store" {
+            seen.insert(name)
+            allEntries.append(srcDir.appendingPathComponent(name))
+        }
+
+        for srcItem in allEntries {
+            let name = srcItem.lastPathComponent
+            if name == ".DS_Store" { continue }
+            let dstItem = dstDir.appendingPathComponent(name)
+
+            var isDir: ObjCBool = false
+            fm.fileExists(atPath: srcItem.path, isDirectory: &isDir)
+
+            if isDir.boolValue {
+                try overlayDirectory(from: srcItem, into: dstItem, copyRealFilenames: copyRealFilenames)
+            } else {
+                if fm.fileExists(atPath: dstItem.path) || (try? fm.destinationOfSymbolicLink(atPath: dstItem.path)) != nil {
+                    try fm.removeItem(at: dstItem)
+                }
+                if copyRealFilenames.contains(name) {
+                    try fm.copyItem(at: srcItem, to: dstItem)
+                } else {
+                    try fm.createSymbolicLink(at: dstItem, withDestinationURL: srcItem)
+                }
+            }
+        }
+    }
+
+    private func prepareActiveGameDirectory(resourcesURL: URL, language: GameLanguage, logMsg: (String) -> Void) throws -> URL {
+        // Persist any leftover Spanish daily progress before rebuilding active_game
+        if fm.fileExists(atPath: activeGameURL.path) {
+            syncDailyProgress(gameDir: activeGameURL, restore: false)
+            try fm.removeItem(at: activeGameURL)
+        }
+
+        let sharedDir = resourcesURL.appendingPathComponent("game_shared")
+        let langDir = resourcesURL.appendingPathComponent("langs/\(language.rawValue)")
+        let copyReal: Set<String> = ["PlantsVsZombiesRH.exe", "version.dll", ".version_info"]
+
+        logMsg("Assembling active_game view for language=\(language.rawValue)...")
+        try overlayDirectory(from: sharedDir, into: activeGameURL, copyRealFilenames: copyReal)
+        try overlayDirectory(from: langDir, into: activeGameURL, copyRealFilenames: copyReal)
+        return activeGameURL
+    }
+
+    private func bootAndRun(language: GameLanguage, multiLang: Bool) {
+        let isEN = (language == .en)
+
         guard let resourcesURL = Bundle.main.resourceURL else {
-            showFatalError(title: "Error de paquete", message: "No se encontró el directorio Resources dentro de la aplicación.")
+            showFatalError(title: "Error de paquete / Bundle Error", message: "No se encontró el directorio Resources dentro de la aplicación.")
             return
         }
 
@@ -328,16 +533,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let wineBin = wineRoot.appendingPathComponent("bin/wine").path
         let wineserverBin = wineRoot.appendingPathComponent("bin/wineserver").path
         let dxvkDir = resourcesURL.appendingPathComponent("dxvk")
-        let gameDir = resourcesURL.appendingPathComponent("game")
-        let gameExe = gameDir.appendingPathComponent("PlantsVsZombiesRH.exe").path
-
-        guard fm.fileExists(atPath: wineBin), fm.fileExists(atPath: gameExe) else {
-            showFatalError(
-                title: "Archivos incompletos",
-                message: "Faltan componentes internos de Wine o PlantsVsZombiesRH.exe dentro del paquete de la aplicación."
-            )
-            return
-        }
 
         try? fm.createDirectory(at: prefixURL, withIntermediateDirectories: true)
         try? fm.createDirectory(at: cacheURL, withIntermediateDirectories: true)
@@ -353,15 +548,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        logMsg("Starting PVZ Fusion 4.2 macOS Launcher (Alpha 0.2)")
+        logMsg("Starting PVZ Fusion 4.2 macOS Launcher (\(appVersionLabel))")
+        logMsg("Language: \(language.rawValue) (multiLang=\(multiLang), englishEdition=\(englishEdition))")
         logMsg("Wine: \(wineBin)")
         logMsg("Prefix: \(prefixURL.path)")
-        logMsg("Game: \(gameExe)")
+
+        let gameDir: URL
+        if multiLang {
+            splash?.updateStatus(isEN ? "Preparing English (\(englishEdition)) files..." : "Preparando archivos en Español...")
+            do {
+                gameDir = try prepareActiveGameDirectory(resourcesURL: resourcesURL, language: language, logMsg: logMsg)
+            } catch {
+                logMsg("Failed to prepare active_game directory: \(error)")
+                showFatalError(
+                    title: isEN ? "Game Setup Error" : "Error al preparar el juego",
+                    message: error.localizedDescription
+                )
+                return
+            }
+        } else {
+            gameDir = resourcesURL.appendingPathComponent("game")
+        }
+
+        let gameExe = gameDir.appendingPathComponent("PlantsVsZombiesRH.exe").path
+        logMsg("GameDir: \(gameDir.path)")
+        logMsg("GameExe: \(gameExe)")
+
+        guard fm.fileExists(atPath: wineBin), fm.fileExists(atPath: gameExe) else {
+            showFatalError(
+                title: isEN ? "Incomplete Bundle" : "Archivos incompletos",
+                message: isEN
+                    ? "Missing internal Wine runtime or PlantsVsZombiesRH.exe inside the application bundle."
+                    : "Faltan componentes internos de Wine o PlantsVsZombiesRH.exe dentro del paquete de la aplicación."
+            )
+            return
+        }
 
         var env = ProcessInfo.processInfo.environment
         env["WINEPREFIX"] = prefixURL.path
         env["WINEARCH"] = "win64"
-        env["WINEDLLOVERRIDES"] = "version=n,b;d3d11=n;d3d10core=n;mscoree=d;mshtml=d;winemenubuilder.exe=d"
+        // Spanish uses native version.dll hook (DailyMod + localization); English uses pure Wine builtin version.dll
+        let versionOverride = (language == .es) ? "version=n,b" : "version=b"
+        env["WINEDLLOVERRIDES"] = "\(versionOverride);d3d11=n;d3d10core=n;mscoree=d;mshtml=d;winemenubuilder.exe=d"
         env["WINEDEBUG"] = env["PVZ_WINEDEBUG"] ?? "-all,err+module,err+seh"
         env["DXVK_ASYNC"] = "1"
         env["DXVK_LOG_LEVEL"] = env["DXVK_LOG_LEVEL"] ?? "warn"
@@ -375,7 +603,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let stampFile = prefixURL.appendingPathComponent(".pvz_prefix_v3")
         if !fm.fileExists(atPath: stampFile.path) {
-            splash?.updateStatus("Preparando entorno macOS (solo la primera vez)...")
+            splash?.updateStatus(isEN ? "Preparing macOS runtime (first launch only)..." : "Preparando entorno macOS (solo la primera vez)...")
             logMsg("Initializing Wine 11.23 64-bit prefix (trimmed, no Gecko/Mono)...")
 
             let userName = NSUserName()
@@ -398,7 +626,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             _ = runSync(executable: wineBin, arguments: ["wineboot", "--init"], env: initEnv, logHandle: logHandle)
             _ = runSync(executable: wineserverBin, arguments: ["-w"], env: initEnv, logHandle: logHandle)
 
-            splash?.updateStatus("Instalando aceleración gráfica Metal (DXVK)...")
+            splash?.updateStatus(isEN ? "Installing Metal graphics acceleration (DXVK)..." : "Instalando aceleración gráfica Metal (DXVK)...")
             logMsg("Installing DXVK-macOS DLLs into prefix...")
 
             let dxvk64 = dxvkDir.appendingPathComponent("x64")
@@ -425,7 +653,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
 
-            splash?.updateStatus("Configurando traducción y pantalla Retina...")
+            splash?.updateStatus(isEN ? "Configuring graphics and Retina display..." : "Configurando traducción y pantalla Retina...")
             logMsg("Applying Wine macOS registry optimizations in one pass...")
             let retinaValue = isRetinaEnabled() ? "Y" : "N"
             let regContent = """
@@ -438,7 +666,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "renderer"="vulkan"
 
             [HKEY_CURRENT_USER\\Software\\Wine\\DllOverrides]
-            "version"="native,builtin"
             "d3d11"="native"
             "d3d10core"="native"
             "mscoree"=""
@@ -474,16 +701,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             try? fm.removeItem(at: saveLink)
             try? fm.createSymbolicLink(at: saveLink, withDestinationURL: saveDir)
 
-            try? "pvz_fusion_4.2_alpha_0.1_wine1123_dxvk\n".write(to: stampFile, atomically: true, encoding: .utf8)
+            try? "pvz_fusion_4.2_alpha_0.3_wine1123_dxvk\n".write(to: stampFile, atomically: true, encoding: .utf8)
             logMsg("Prefix setup complete.")
         }
 
-        // Restore persisted daily mission progress if bundle was replaced/updated
-        syncDailyProgress(gameDir: gameDir, restore: true)
+        // Restore persisted Spanish daily mission progress
+        if language == .es {
+            syncDailyProgress(gameDir: gameDir, restore: true)
+        }
 
         // Map game directory as Wine DOS drive P: so Windows ANSI APIs (GetModuleFileNameA inside
-        // version.dll) always see pure-ASCII "P:\..." even when the .app or parent folder contains
-        // macOS NFD Unicode characters like "ñ" or accents (e.g. "PVZ Fusion 4.2 Español.app").
+        // version.dll) always see pure-ASCII "P:\..." regardless of macOS Unicode folder names.
         let dosDevicesDir = prefixURL.appendingPathComponent("dosdevices")
         try? fm.createDirectory(at: dosDevicesDir, withIntermediateDirectories: true)
         let pDriveLink = dosDevicesDir.appendingPathComponent("p:")
@@ -491,8 +719,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         try? fm.removeItem(at: prefixURL.appendingPathComponent("drive_c/PVZ_Fusion_ES"))
         let mappedPDrive = (try? fm.createSymbolicLink(at: pDriveLink, withDestinationURL: gameDir)) != nil
 
-        splash?.updateStatus("Abriendo PVZ Fusion 4.2 Español...")
-        logMsg("Launching PlantsVsZombiesRH.exe (P: drive mapped=\(mappedPDrive))...")
+        splash?.updateStatus(isEN ? "Launching PVZ Fusion 4.2 English (\(englishEdition))..." : "Abriendo PVZ Fusion 4.2 Español...")
+        logMsg("Launching PlantsVsZombiesRH.exe (lang=\(language.rawValue), P: drive mapped=\(mappedPDrive))...")
 
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: wineBin)
@@ -510,7 +738,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.gameProcess = proc
         } catch {
             logMsg("Failed to start game: \(error)")
-            showFatalError(title: "Error al iniciar", message: "No se pudo ejecutar el juego:\n\(error.localizedDescription)")
+            showFatalError(
+                title: isEN ? "Launch Error" : "Error al iniciar",
+                message: isEN
+                    ? "Could not start the game:\n\(error.localizedDescription)"
+                    : "No se pudo ejecutar el juego:\n\(error.localizedDescription)"
+            )
             return
         }
 
@@ -526,16 +759,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let elapsed = Date().timeIntervalSince(startTime)
         logMsg("Game exited with status \(exitCode) after \(String(format: "%.1f", elapsed))s")
 
-        // Back up daily progress into Application Support
-        syncDailyProgress(gameDir: gameDir, restore: false)
+        // Back up Spanish daily progress into Application Support
+        if language == .es {
+            syncDailyProgress(gameDir: gameDir, restore: false)
+        }
 
         _ = runSync(executable: wineserverBin, arguments: ["-w"], env: env, logHandle: logHandle)
         try? logHandle?.close()
 
         if exitCode != 0 && elapsed < 5.0 {
             showFatalError(
-                title: "PVZ Fusion se cerró inesperadamente",
-                message: "Código de salida: \(exitCode)\n\nPuedes revisar el registro en:\n\(logPath.path)"
+                title: isEN ? "PVZ Fusion exited unexpectedly" : "PVZ Fusion se cerró inesperadamente",
+                message: (isEN ? "Exit code: " : "Código de salida: ") + "\(exitCode)\n\n" +
+                    (isEN ? "Check log at:\n" : "Puedes revisar el registro en:\n") + logPath.path
             )
             return
         }
